@@ -92,18 +92,18 @@ local function highlight_circle(buf, win, token, opts, start_line, end_line, max
 
     clear_namespace(buf)
     local radius_sq = radius * radius
-    for line = start_line, end_line do
-      local dy = line - clamped_center_line
-      local dy_sq = dy * dy
-      if dy_sq <= radius_sq then
-        local dx = math.floor(math.sqrt(radius_sq - dy_sq) + 0.5)
-        local left_col = clamped_center_col - dx
-        local right_col = clamped_center_col + dx
-        if left_col >= 0 and left_col <= max_col then
-          vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, line - 1, left_col, left_col + 1)
-        end
-        if right_col >= 0 and right_col <= max_col and right_col ~= left_col then
-          vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, line - 1, right_col, right_col + 1)
+    local left_edge = clamp(clamped_center_col - radius, 0, max_col)
+    local right_edge = clamp(clamped_center_col + radius, 0, max_col)
+
+    for col = left_edge, right_edge do
+      local dx = col - clamped_center_col
+      local dx_sq = dx * dx
+      if dx_sq <= radius_sq then
+        local dy = math.floor(math.sqrt(radius_sq - dx_sq) + 0.5)
+        local top_line = clamp(clamped_center_line - dy, start_line, end_line)
+        local bottom_line = clamp(clamped_center_line + dy, start_line, end_line)
+        for line = top_line, bottom_line do
+          vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, line - 1, col, col + 1)
         end
       end
     end
