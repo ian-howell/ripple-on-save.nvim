@@ -102,8 +102,9 @@ local function highlight_circle(buf, win, token, opts, start_line, end_line, max
         local dy = math.floor(math.sqrt(radius_sq - dx_sq) + 0.5)
         local top_line = clamp(clamped_center_line - dy, start_line, end_line)
         local bottom_line = clamp(clamped_center_line + dy, start_line, end_line)
-        for line = top_line, bottom_line do
-          vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, line - 1, col, col + 1)
+        vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, top_line - 1, col, col + 1)
+        if bottom_line ~= top_line then
+          vim.api.nvim_buf_add_highlight(buf, namespace, opts.highlight, bottom_line - 1, col, col + 1)
         end
       end
     end
