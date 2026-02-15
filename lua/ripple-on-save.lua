@@ -6,6 +6,7 @@ local defaults = {
   only_modified = true,
   include_special_buffers = false,
   ignore_filetypes = {},
+  enabled = true,
 }
 
 local namespace = vim.api.nvim_create_namespace("ripple-on-save")
@@ -34,6 +35,9 @@ local function get_center(win)
 end
 
 local function should_flash(buf, opts)
+  if not opts.enabled then
+    return false
+  end
   if opts.only_modified and not vim.b[buf].ripple_on_save_modified then
     return false
   end
@@ -158,6 +162,29 @@ function M.setup(opts)
       M.flash(vim.tbl_extend("force", M._options, { buf = args.buf }))
     end,
   })
+end
+
+function M.enable()
+  M._options = vim.tbl_extend("force", M._options or defaults, { enabled = true })
+end
+
+function M.disable()
+  M._options = vim.tbl_extend("force", M._options or defaults, { enabled = false })
+end
+
+function M.toggle()
+  local enabled = true
+  if M._options and M._options.enabled ~= nil then
+    enabled = M._options.enabled
+  end
+
+  if enabled then
+    M.disable()
+  else
+    M.enable()
+  end
+
+  return (M._options and M._options.enabled) and true or false
 end
 
 return M
